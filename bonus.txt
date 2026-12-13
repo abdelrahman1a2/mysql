@@ -1,0 +1,29 @@
+// sql ====>>>>
+
+SELECT
+    v.customer_id,
+    COUNT(*) AS count_no_trans
+FROM Visits v
+LEFT JOIN Transactions t
+    ON v.visit_id = t.visit_id
+WHERE t.visit_id IS NULL
+GROUP BY v.customer_id;
+
+
+// js ===>>>>
+
+function findCustomers(visits, transactions) {
+  const visitsWithTrans = new Set(transactions.map(t => t.visit_id));
+  const counts = new Map();
+
+  for (const v of visits) {
+    if (!visitsWithTrans.has(v.visit_id)) {
+      counts.set(v.customer_id, (counts.get(v.customer_id) || 0) + 1);
+    }
+  }
+
+  return [...counts].map(([customer_id, count_no_trans]) => ({
+    customer_id,
+    count_no_trans,
+  }));
+}
